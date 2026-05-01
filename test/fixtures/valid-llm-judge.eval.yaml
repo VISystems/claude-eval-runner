@@ -1,0 +1,12 @@
+evalSpecVersion: "0.1"
+name: "Judge Test"
+model:
+  provider: anthropic
+  model: claude-sonnet-4-20250514
+  maxTokens: 200
+defaultGrading:
+  mode: llm-as-judge
+  rubric: "Grade PASS if the answer is helpful, FAIL otherwise."
+cases:
+  - id: helpful
+    input: "What is the capital of France?"

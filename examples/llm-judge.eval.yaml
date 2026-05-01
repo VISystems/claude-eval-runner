@@ -1,0 +1,31 @@
+evalSpecVersion: "0.1"
+name: "Writing Quality Evaluation"
+description: "Evaluates Claude's writing using LLM-as-judge"
+
+model:
+  provider: anthropic
+  model: claude-sonnet-4-20250514
+  maxTokens: 500
+
+defaultGrading:
+  mode: llm-as-judge
+  rubric: |
+    Evaluate the response on these criteria:
+    1. Clarity: Is the writing clear and easy to understand?
+    2. Accuracy: Is the information factually correct?
+    3. Completeness: Does the response address the full question?
+    Grade as PASS if all three criteria are met, FAIL otherwise.
+
+cases:
+  - id: explain-gravity
+    name: "Explain gravity"
+    input: "Explain gravity in two sentences suitable for a 10-year-old."
+
+  - id: haiku
+    name: "Write a haiku"
+    input: "Write a haiku about programming."
+    grading:
+      mode: llm-as-judge
+      rubric: |
+        A haiku must have exactly three lines with 5, 7, and 5 syllables.
+        Grade as PASS if the response is a valid haiku, FAIL otherwise.

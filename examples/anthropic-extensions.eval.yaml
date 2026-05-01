@@ -1,0 +1,26 @@
+evalSpecVersion: "0.1"
+name: "Extended Thinking Eval"
+description: "Demonstrates Anthropic-specific extensions"
+
+model:
+  provider: anthropic
+  model: claude-sonnet-4-20250514
+  maxTokens: 1000
+  systemPrompt: "Think carefully before answering."
+
+defaultGrading:
+  mode: llm-as-judge
+  rubric: |
+    The response should demonstrate clear logical reasoning.
+    Grade as PASS if the reasoning is sound, FAIL otherwise.
+
+extensions:
+  anthropic:
+    extendedThinking:
+      enabled: true
+      budgetTokens: 5000
+
+cases:
+  - id: logic-puzzle
+    name: "Logic puzzle"
+    input: "If all roses are flowers and some flowers fade quickly, can we conclude that some roses fade quickly?"

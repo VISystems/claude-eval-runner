@@ -1,0 +1,11 @@
+evalSpecVersion: "0.1"
+name: "Bad Grading"
+model:
+  provider: anthropic
+  model: claude-sonnet-4-20250514
+  maxTokens: 100
+defaultGrading:
+  mode: llm-as-judge
+cases:
+  - id: no-rubric
+    input: "hello"

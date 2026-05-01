@@ -1,0 +1,18 @@
+evalSpecVersion: "0.1"
+name: "Basic Test"
+model:
+  provider: anthropic
+  model: claude-sonnet-4-20250514
+  maxTokens: 100
+  systemPrompt: "Respond with only the number."
+  temperature: 0
+defaultGrading:
+  mode: exact-match
+  trimWhitespace: true
+cases:
+  - id: add
+    input: "2 + 3?"
+    expected: "5"
+  - id: sub
+    input: "10 - 4?"
+    expected: "6"

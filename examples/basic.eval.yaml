@@ -1,0 +1,30 @@
+evalSpecVersion: "0.1"
+name: "Basic Math Evaluation"
+description: "Verifies Claude can perform simple arithmetic"
+
+model:
+  provider: anthropic
+  model: claude-sonnet-4-20250514
+  maxTokens: 100
+  systemPrompt: "You are a calculator. Respond with only the numeric answer, nothing else."
+  temperature: 0
+
+defaultGrading:
+  mode: exact-match
+  trimWhitespace: true
+
+cases:
+  - id: add-small
+    name: "Simple addition"
+    input: "What is 2 + 3?"
+    expected: "5"
+
+  - id: multiply
+    name: "Multiplication"
+    input: "What is 7 * 8?"
+    expected: "56"
+
+  - id: subtract-negative
+    name: "Subtraction with negative result"
+    input: "What is 3 - 10?"
+    expected: "-7"

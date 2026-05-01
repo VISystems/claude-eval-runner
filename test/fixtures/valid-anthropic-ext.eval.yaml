@@ -1,0 +1,18 @@
+evalSpecVersion: "0.1"
+name: "Extensions Test"
+model:
+  provider: anthropic
+  model: claude-sonnet-4-20250514
+  maxTokens: 500
+defaultGrading:
+  mode: llm-as-judge
+  rubric: "Grade PASS if reasoning is sound."
+extensions:
+  anthropic:
+    promptCaching: true
+    extendedThinking:
+      enabled: true
+      budgetTokens: 3000
+cases:
+  - id: reasoning
+    input: "Explain why the sky is blue."
