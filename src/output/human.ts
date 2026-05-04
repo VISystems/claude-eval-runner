@@ -13,7 +13,7 @@ export class HumanFormatter implements OutputFormatter {
     const lines: string[] = [];
     const divider = '─'.repeat(60);
 
-    lines.push(bold(`claude-eval-runner v0.1.0`));
+    lines.push(bold(`eval-runner v0.2.0`));
     lines.push(`Suite: ${result.specName}`);
     lines.push(`Model: ${result.model} (${result.provider})`);
     lines.push(dim(divider));

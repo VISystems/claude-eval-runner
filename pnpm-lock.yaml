@@ -8,9 +8,6 @@ importers:
 
   .:
     dependencies:
-      '@anthropic-ai/sdk':
-        specifier: ^0.52.0
-        version: 0.52.0
       citty:
         specifier: ^0.2.2
         version: 0.2.2
@@ -21,6 +18,9 @@ importers:
         specifier: ^3.24.0
         version: 3.25.76
     devDependencies:
+      '@anthropic-ai/sdk':
+        specifier: ^0.52.0
+        version: 0.52.0
       '@aws-sdk/client-bedrock-runtime':
         specifier: ^3.1041.0
         version: 3.1041.0
