@@ -1,0 +1,19 @@
+evalSpecVersion: "0.2"
+name: Cross-Provider Judge Test
+description: Tests using OpenAI as judge while evaluating Anthropic
+
+model:
+  provider: anthropic
+  model: claude-sonnet-4-6
+  maxTokens: 500
+  systemPrompt: You are a helpful assistant.
+
+defaultGrading:
+  mode: llm-as-judge
+  rubric: "Check if the response is accurate and helpful."
+  judgeModel: gpt-4o
+  judgeProvider: openai
+
+cases:
+  - id: quality-1
+    input: "Explain photosynthesis in one sentence."

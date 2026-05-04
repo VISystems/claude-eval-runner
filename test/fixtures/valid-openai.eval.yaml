@@ -1,0 +1,21 @@
+evalSpecVersion: "0.2"
+name: OpenAI Basic Test
+description: Tests OpenAI provider support
+
+model:
+  provider: openai
+  model: gpt-4o
+  maxTokens: 200
+  temperature: 0
+
+defaultGrading:
+  mode: exact-match
+
+cases:
+  - id: math-1
+    input: "What is 2+2?"
+    expected: "4"
+
+extensions:
+  openai:
+    structuredOutputs: true

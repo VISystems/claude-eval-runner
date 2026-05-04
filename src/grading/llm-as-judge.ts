@@ -3,7 +3,7 @@ import type { Grader, GradeResult } from './types.js';
 import type { GradingConfig } from '../spec/types.js';
 
 export class LlmAsJudgeGrader implements Grader {
-  constructor(private client: LLMClient) {}
+  constructor(private client: LLMClient, private defaultRubric?: string) {}
 
   async grade({
     input,
@@ -16,7 +16,8 @@ export class LlmAsJudgeGrader implements Grader {
     expected?: string;
     gradingConfig: GradingConfig;
   }): Promise<GradeResult> {
-    const judgePrompt = buildJudgePrompt(gradingConfig.rubric!, input, actual, expected);
+    const rubric = gradingConfig.rubric ?? this.defaultRubric ?? 'Evaluate the response quality.';
+    const judgePrompt = buildJudgePrompt(rubric, input, actual, expected);
     const model = gradingConfig.judgeModel ?? 'claude-sonnet-4-20250514';
 
     const response = await this.client.chat({

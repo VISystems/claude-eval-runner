@@ -1,0 +1,19 @@
+evalSpecVersion: "0.2"
+name: Cloud Upload Test
+
+model:
+  provider: google
+  model: gemini-2.5-pro
+  maxTokens: 300
+
+defaultGrading:
+  mode: semantic-similarity
+
+cases:
+  - id: sem-1
+    input: "What is the capital of France?"
+    expected: "Paris is the capital of France."
+
+cloud:
+  orgId: org_abc123
+  projectId: proj_eval

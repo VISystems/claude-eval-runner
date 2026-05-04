@@ -45,4 +45,31 @@ describe('parseEvalSpec', () => {
   it('throws SpecParseError for unsupported extension', async () => {
     await expect(parseEvalSpec('test.txt')).rejects.toThrow(SpecParseError);
   });
+
+  it('parses a v0.2 OpenAI spec', async () => {
+    const spec = await parseEvalSpec(join(fixturesDir, 'valid-openai.eval.yaml'));
+    expect(spec.evalSpecVersion).toBe('0.2');
+    expect(spec.model.provider).toBe('openai');
+    expect(spec.model.model).toBe('gpt-4o');
+    expect(spec.extensions?.openai?.structuredOutputs).toBe(true);
+  });
+
+  it('parses a v0.2 spec with cross-provider judging', async () => {
+    const spec = await parseEvalSpec(join(fixturesDir, 'valid-cross-provider-judge.eval.yaml'));
+    expect(spec.model.provider).toBe('anthropic');
+    expect(spec.defaultGrading.judgeProvider).toBe('openai');
+    expect(spec.defaultGrading.judgeModel).toBe('gpt-4o');
+  });
+
+  it('parses a v0.2 spec with cloud config', async () => {
+    const spec = await parseEvalSpec(join(fixturesDir, 'valid-cloud-config.eval.yaml'));
+    expect(spec.cloud?.orgId).toBe('org_abc123');
+    expect(spec.cloud?.projectId).toBe('proj_eval');
+    expect(spec.defaultGrading.mode).toBe('semantic-similarity');
+  });
+
+  it('normalizes v0.1 spec with default judgeProvider', async () => {
+    const spec = await parseEvalSpec(join(fixturesDir, 'valid-basic.eval.yaml'));
+    expect(spec.defaultGrading.judgeProvider).toBe('anthropic');
+  });
 });

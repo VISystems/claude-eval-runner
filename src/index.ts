@@ -10,7 +10,7 @@ export { HumanFormatter } from './output/human.js';
 export { JsonFormatter } from './output/json.js';
 export { JunitFormatter } from './output/junit.js';
 
-export type { EvalSpec, EvalCase, GradingConfig, ModelConfig, AnthropicExtensions } from './spec/types.js';
+export type { EvalSpec, EvalCase, GradingConfig, ModelConfig, CloudConfig, Provider, AnthropicExtensions } from './spec/types.js';
 export type { RunResult, CaseResult } from './runner/types.js';
 export type { GradeResult, Grader } from './grading/types.js';
 export type { OutputFormatter } from './output/types.js';

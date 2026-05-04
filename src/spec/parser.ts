@@ -43,5 +43,18 @@ export async function parseEvalSpec(filePath: string): Promise<EvalSpec> {
     );
   }
 
-  return result.data as EvalSpec;
+  return normalizeSpec(result.data as EvalSpec);
+}
+
+function normalizeSpec(spec: EvalSpec): EvalSpec {
+  if (spec.evalSpecVersion === '0.1') {
+    return {
+      ...spec,
+      defaultGrading: {
+        ...spec.defaultGrading,
+        judgeProvider: spec.model.provider,
+      },
+    };
+  }
+  return spec;
 }
