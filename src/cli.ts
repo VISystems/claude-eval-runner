@@ -5,6 +5,7 @@ import { runEval } from './runner/runner.js';
 import { HumanFormatter } from './output/human.js';
 import { JsonFormatter } from './output/json.js';
 import { JunitFormatter } from './output/junit.js';
+import { CloudSink } from './output/cloud.js';
 import type { OutputFormatter } from './output/types.js';
 
 const main = defineCommand({
@@ -34,6 +35,15 @@ const main = defineCommand({
       description: 'Show detailed output per case',
       default: false,
     },
+    cloud: {
+      type: 'boolean',
+      description: 'Upload results to Eval Cloud',
+      default: false,
+    },
+    org: {
+      type: 'string',
+      description: 'Eval Cloud organization ID (or set EVAL_CLOUD_ORG_ID)',
+    },
   },
   async run({ args }) {
     try {
@@ -57,6 +67,18 @@ const main = defineCommand({
       });
 
       process.stdout.write(formatter.format(result) + '\n');
+
+      const cloudEnabled = args.cloud || spec.cloud?.orgId;
+      if (cloudEnabled) {
+        const orgId = args.org ?? spec.cloud?.orgId ?? process.env.EVAL_CLOUD_ORG_ID;
+        if (!orgId) {
+          process.stderr.write('Warning: No org ID. Set --org, spec.cloud.orgId, or EVAL_CLOUD_ORG_ID.\n');
+        } else {
+          const sink = new CloudSink({ orgId, projectId: spec.cloud?.projectId });
+          await sink.write(result);
+        }
+      }
+
       process.exit(result.failed > 0 || result.errored > 0 ? 1 : 0);
     } catch (err) {
       process.stderr.write(`Error: ${(err as Error).message}\n`);
