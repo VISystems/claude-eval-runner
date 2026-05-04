@@ -1,18 +1,17 @@
 import { defineCommand, runMain } from 'citty';
 import { parseEvalSpec } from './spec/parser.js';
-import { createAnthropicClient } from './client/anthropic.js';
+import { createClient } from './client/factory.js';
 import { runEval } from './runner/runner.js';
 import { HumanFormatter } from './output/human.js';
 import { JsonFormatter } from './output/json.js';
 import { JunitFormatter } from './output/junit.js';
-import { ApiKeyMissingError } from './util/errors.js';
 import type { OutputFormatter } from './output/types.js';
 
 const main = defineCommand({
   meta: {
-    name: 'claude-eval-runner',
-    version: '0.1.0',
-    description: 'Run Claude eval specs from the command line',
+    name: 'eval-runner',
+    version: '0.2.0',
+    description: 'Run AI model eval specs from the command line',
   },
   args: {
     specFile: {
@@ -38,12 +37,8 @@ const main = defineCommand({
   },
   async run({ args }) {
     try {
-      if (!process.env.ANTHROPIC_API_KEY) {
-        throw new ApiKeyMissingError();
-      }
-
       const spec = await parseEvalSpec(args.specFile);
-      const client = createAnthropicClient();
+      const client = createClient(spec.model.provider);
 
       let formatter: OutputFormatter;
       if (args.json) {

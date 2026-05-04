@@ -1,10 +1,11 @@
 import { describe, it, expect } from 'vitest';
 import { LlmAsJudgeGrader } from '../../../src/grading/llm-as-judge.js';
-import type { AnthropicClient } from '../../../src/client/anthropic.js';
+import type { LLMClient } from '../../../src/client/types.js';
 
-function mockClient(responseText: string): AnthropicClient {
+function mockClient(responseText: string): LLMClient {
   return {
-    async createMessage() {
+    provider: 'anthropic',
+    async chat() {
       return { content: responseText, tokens: { input: 100, output: 50 } };
     },
   };
@@ -49,10 +50,11 @@ describe('LlmAsJudgeGrader', () => {
   });
 
   it('includes expected in judge prompt when provided', async () => {
-    let capturedMessage = '';
-    const client: AnthropicClient = {
-      async createMessage({ userMessage }) {
-        capturedMessage = userMessage;
+    let capturedMessages: any[] = [];
+    const client: LLMClient = {
+      provider: 'anthropic',
+      async chat(params) {
+        capturedMessages = params.messages;
         return { content: 'PASS\nOK', tokens: { input: 100, output: 50 } };
       },
     };
@@ -60,7 +62,8 @@ describe('LlmAsJudgeGrader', () => {
     await grader.grade({
       input: 'q', actual: 'a', expected: 'e', gradingConfig: judgeConfig,
     });
-    expect(capturedMessage).toContain('## Expected');
-    expect(capturedMessage).toContain('e');
+    const userMsg = capturedMessages[0]?.content ?? '';
+    expect(userMsg).toContain('## Expected');
+    expect(userMsg).toContain('e');
   });
 });

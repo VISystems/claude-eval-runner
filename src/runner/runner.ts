@@ -1,23 +1,26 @@
 import type { EvalSpec } from '../spec/types.js';
-import type { AnthropicClient } from '../client/anthropic.js';
+import type { LLMClient } from '../client/types.js';
 import type { CaseResult, RunResult } from './types.js';
 import { createGrader } from '../grading/index.js';
 
 export interface RunOptions {
   verbose: boolean;
+  judgeClient?: LLMClient;
   onCaseStart?: (caseId: string, index: number, total: number) => void;
   onCaseEnd?: (result: CaseResult, index: number, total: number) => void;
 }
 
 export async function runEval(
   spec: EvalSpec,
-  client: AnthropicClient,
+  client: LLMClient,
   options: RunOptions,
 ): Promise<RunResult> {
   const cases: CaseResult[] = [];
   const startTime = Date.now();
   let totalInput = 0;
   let totalOutput = 0;
+
+  const judgeClient = options.judgeClient ?? client;
 
   for (let i = 0; i < spec.cases.length; i++) {
     const evalCase = spec.cases[i]!;
@@ -28,16 +31,16 @@ export async function runEval(
     let caseResult: CaseResult;
 
     try {
-      const response = await client.createMessage({
+      const response = await client.chat({
         model: spec.model.model,
         maxTokens: spec.model.maxTokens,
         systemPrompt: spec.model.systemPrompt,
-        userMessage: evalCase.input,
+        messages: [{ role: 'user', content: evalCase.input }],
         temperature: spec.model.temperature,
         extensions: spec.extensions,
       });
 
-      const grader = createGrader(gradingConfig.mode, client);
+      const grader = createGrader(gradingConfig.mode, judgeClient);
       const grade = await grader.grade({
         input: evalCase.input,
         actual: response.content,

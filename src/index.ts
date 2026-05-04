@@ -1,6 +1,7 @@
 export { parseEvalSpec } from './spec/parser.js';
 export { EvalSpecSchema } from './spec/schema.js';
 export { runEval } from './runner/runner.js';
+export { createClient, ProviderNotFoundError } from './client/factory.js';
 export { createAnthropicClient } from './client/anthropic.js';
 export { ExactMatchGrader } from './grading/exact-match.js';
 export { LlmAsJudgeGrader } from './grading/llm-as-judge.js';
@@ -13,4 +14,4 @@ export type { EvalSpec, EvalCase, GradingConfig, ModelConfig, AnthropicExtension
 export type { RunResult, CaseResult } from './runner/types.js';
 export type { GradeResult, Grader } from './grading/types.js';
 export type { OutputFormatter } from './output/types.js';
-export type { AnthropicClient } from './client/anthropic.js';
+export type { LLMClient, ChatParams, ChatResult, Message, ClientConfig, ProviderExtensions } from './client/types.js';

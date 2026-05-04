@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { runEval } from '../../../src/runner/runner.js';
 import type { EvalSpec } from '../../../src/spec/types.js';
-import type { AnthropicClient } from '../../../src/client/anthropic.js';
+import type { LLMClient } from '../../../src/client/types.js';
 
 function createSpec(overrides: Partial<EvalSpec> = {}): EvalSpec {
   return {
@@ -17,10 +17,11 @@ function createSpec(overrides: Partial<EvalSpec> = {}): EvalSpec {
   };
 }
 
-function createClient(responses: string[]): AnthropicClient {
+function createMockClient(responses: string[]): LLMClient {
   let idx = 0;
   return {
-    async createMessage() {
+    provider: 'anthropic',
+    async chat() {
       const content = responses[idx] ?? '';
       idx++;
       return { content, tokens: { input: 10, output: 5 } };
@@ -30,7 +31,7 @@ function createClient(responses: string[]): AnthropicClient {
 
 describe('runEval', () => {
   it('runs all cases and returns results', async () => {
-    const result = await runEval(createSpec(), createClient(['a1', 'a2']), { verbose: false });
+    const result = await runEval(createSpec(), createMockClient(['a1', 'a2']), { verbose: false });
     expect(result.totalCases).toBe(2);
     expect(result.passed).toBe(2);
     expect(result.failed).toBe(0);
@@ -38,15 +39,16 @@ describe('runEval', () => {
   });
 
   it('reports failed cases', async () => {
-    const result = await runEval(createSpec(), createClient(['a1', 'wrong']), { verbose: false });
+    const result = await runEval(createSpec(), createMockClient(['a1', 'wrong']), { verbose: false });
     expect(result.passed).toBe(1);
     expect(result.failed).toBe(1);
   });
 
   it('continues after errors', async () => {
     let callCount = 0;
-    const client: AnthropicClient = {
-      async createMessage() {
+    const client: LLMClient = {
+      provider: 'anthropic',
+      async chat() {
         callCount++;
         if (callCount === 1) throw new Error('API error');
         return { content: 'a2', tokens: { input: 10, output: 5 } };
@@ -62,7 +64,7 @@ describe('runEval', () => {
   it('fires callbacks', async () => {
     const starts: string[] = [];
     const ends: string[] = [];
-    await runEval(createSpec(), createClient(['a1', 'a2']), {
+    await runEval(createSpec(), createMockClient(['a1', 'a2']), {
       verbose: true,
       onCaseStart: (id) => starts.push(id),
       onCaseEnd: (r) => ends.push(r.caseId),
@@ -72,7 +74,7 @@ describe('runEval', () => {
   });
 
   it('accumulates tokens', async () => {
-    const result = await runEval(createSpec(), createClient(['a1', 'a2']), { verbose: false });
+    const result = await runEval(createSpec(), createMockClient(['a1', 'a2']), { verbose: false });
     expect(result.totalTokens.input).toBe(20);
     expect(result.totalTokens.output).toBe(10);
   });

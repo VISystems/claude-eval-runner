@@ -1,9 +1,9 @@
-import type { AnthropicClient } from '../client/anthropic.js';
+import type { LLMClient } from '../client/types.js';
 import type { Grader, GradeResult } from './types.js';
 import type { GradingConfig } from '../spec/types.js';
 
 export class LlmAsJudgeGrader implements Grader {
-  constructor(private client: AnthropicClient) {}
+  constructor(private client: LLMClient) {}
 
   async grade({
     input,
@@ -19,13 +19,13 @@ export class LlmAsJudgeGrader implements Grader {
     const judgePrompt = buildJudgePrompt(gradingConfig.rubric!, input, actual, expected);
     const model = gradingConfig.judgeModel ?? 'claude-sonnet-4-20250514';
 
-    const response = await this.client.createMessage({
+    const response = await this.client.chat({
       model,
       maxTokens: 1024,
       systemPrompt:
         'You are an eval judge. Evaluate the response against the rubric. ' +
         'Your first line MUST be exactly "PASS" or "FAIL". Follow with your reasoning.',
-      userMessage: judgePrompt,
+      messages: [{ role: 'user', content: judgePrompt }],
       temperature: 0,
     });
 
